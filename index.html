@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo Matemático Interativo</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="background-symbols">
+    <span>+</span>
+    <span>÷</span>
+    <span>½</span>
+    <span>×</span>
+  </div>
+
+  <!-- TELA 1: CONFIGURAÇÃO -->
+  <div id="telaConfig">
+    <!-- Hero/Banner - Área para foto de referência -->
+    <!-- Coloque sua imagem em img/banner.jpg para personalizar a 1ª página -->
+    <div class="hero-banner" id="heroBanner">
+      <img src="img/banner.jpg" alt="Bingo Matemático" onerror="this.parentElement.classList.add('sem-imagem')">
+      <span class="hero-titulo">Bingo Matemático Interativo</span>
+    </div>
+
+    <div class="container">
+      <h1>Configuração</h1>
+
+      <div class="form-group painel-planejamento">
+        <h2>Planejamento pedagógico</h2>
+        <p class="painel-planejamento-texto">
+          Monte a atividade escolhendo os conteúdos e a complexidade. O sistema adapta o sorteio conforme o que já está implementado.
+        </p>
+      </div>
+
+      <div class="config-grid">
+        <div class="config-column">
+          <div class="form-group">
+            <label>Conteúdos para o sorteio:</label>
+            <button type="button" class="btn-blue btn-seletor-conteudos" id="btnAbrirConteudos">
+              Selecionar conteúdos
+            </button>
+          </div>
+
+          <div class="painel-conteudos hidden" id="painelConteudos">
+            <div class="painel-conteudos-topo">
+              <strong>Marque os assuntos que deseja incluir</strong>
+            </div>
+
+            <div class="acoes-conteudos">
+              <button type="button" class="btn-blue btn-secundario" id="btnMarcarDisponiveis">Marcar disponíveis</button>
+              <button type="button" class="btn-blue btn-secundario" id="btnLimparConteudos">Limpar seleção</button>
+            </div>
+
+            <div class="lista-conteudos" id="listaConteudos"></div>
+          </div>
+
+          <div class="resumo-conteudo" id="resumoConteudo">
+            <div class="resumo-conteudo-topo">
+              <strong id="resumoConteudoTitulo">Conteúdos selecionados</strong>
+              <span class="status-conteudo" id="statusConteudo">1 disponível</span>
+            </div>
+            <p id="resumoConteudoDescricao">
+              Escolha um ou mais assuntos para montar o sorteio.
+            </p>
+            <p class="resumo-conteudo-meta" id="resumoConteudoMeta"></p>
+          </div>
+        </div>
+
+        <div class="config-column">
+          <div class="form-group hidden">
+            <label>Tipo de conteúdo:</label>
+            <select id="tipo">
+              <option value="numero">Números</option>
+              <option value="equacao">Equações (resolver e marcar resultado)</option>
+              <option value="fracao">Frações (simplificar e marcar resultado)</option>
+              <option value="mista">Misto (frações e equações no sorteio)</option>
+            </select>
+          </div>
+
+          <div class="painel-complexidade">
+            <div class="form-group">
+              <label for="nivel" id="labelNivel">Complexidade da atividade:</label>
+              <select id="nivel">
+                <option value="1">Básica</option>
+                <option value="2">Intermediária</option>
+                <option value="3">Avançada</option>
+              </select>
+            </div>
+            <p class="texto-ajuda-complexidade" id="descricaoNivel">
+              Ajusta a dificuldade conforme os conteúdos selecionados.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label>Tempo por rodada (segundos):</label>
+            <input type="number" id="tempo" value="30" min="5" max="120">
+          </div>
+
+          <div class="form-group">
+            <label>Quantidade de alunos:</label>
+            <input type="number" id="quantidade" value="30" min="1" max="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button class="btn-blue" onclick="gerarCartelas()">
+          Gerar Cartelas (PDF)
+        </button>
+
+        <button class="btn-gold" onclick="iniciarBingo()">
+          Iniciar Bingo
+        </button>
+
+        <button class="btn-blue" onclick="alternarBancoDados()">
+          Ver Frações e Equações
+        </button>
+      </div>
+
+      <div class="painel-banco hidden" id="painelBancoDados">
+        <div class="painel-banco-topo">
+          <h2>Banco Matemático</h2>
+          <button class="btn-blue btn-secundario" onclick="atualizarBancoDadosVisualizacao()">
+            Gerar nova lista
+          </button>
+        </div>
+
+        <p class="painel-banco-texto">
+          A lista abaixo é gerada dinamicamente pelo sistema. As frações mudam a cada nova geração.
+        </p>
+
+        <div class="painel-banco-resumo" id="resumoBancoDados"></div>
+
+        <div class="painel-banco-bloco">
+          <h3>Frações irredutíveis</h3>
+          <div class="lista-banco" id="listaFracoesBanco"></div>
+        </div>
+
+        <div class="painel-banco-bloco">
+          <h3>Equações por resultado</h3>
+          <div class="lista-banco" id="listaEquacoesBanco"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 2: BINGO EM ANDAMENTO -->
+  <div id="telaBingo" class="hidden">
+    <h1>Bingo em andamento</h1>
+
+    <p class="resolva-texto" id="resolvaTexto">Resolva e marque o resultado na cartela:</p>
+
+    <div class="expressao-sorteada" id="numeroSorteado">?</div>
+
+    <div class="contador-tempo" id="contador"></div>
+
+    <button class="btn-gold" id="btnSortear" onclick="sortear()">Sortear</button>
+
+    <div class="painel-revisao hidden" id="painelRevisao">
+      <div class="revisao-topo">
+        <span class="revisao-rodada" id="rodadaAtual">Rodada 1</span>
+      </div>
+
+      <div class="revisao-conteudo" id="conteudoRevisao">?</div>
+
+      <div class="revisao-resposta hidden" id="respostaRevisao"></div>
+
+      <div class="revisao-acoes">
+        <button class="btn-blue" id="btnAnterior" onclick="navegarHistorico(-1)">Anterior</button>
+        <button class="btn-blue" id="btnMostrarResposta" onclick="alternarResposta()">Mostrar resposta</button>
+        <button class="btn-blue" id="btnProximo" onclick="navegarHistorico(1)">Próxima</button>
+      </div>
+    </div>
+
+    <div class="historico" id="historico"></div>
+
+    <div class="painel-verificacao">
+      <button class="btn-blue" onclick="alternarVerificador()">Verificar cartela</button>
+    </div>
+
+    <div class="verificador hidden" id="verificadorCartela">
+      <h2>Verificar cartela do aluno</h2>
+      <p class="verificador-texto">
+        Preencha os valores da cartela do aluno nas mesmas posições e clique nas casas que ele marcou.
+      </p>
+
+      <div class="form-group verificador-selecao">
+        <label for="seletorCartela">Carregar cartela gerada:</label>
+        <select id="seletorCartela">
+          <option value="">Preencher manualmente</option>
+        </select>
+      </div>
+
+      <div class="grade-verificacao" id="gradeVerificacao"></div>
+
+      <div class="verificador-acoes">
+        <button class="btn-blue" onclick="limparVerificador()">Limpar</button>
+        <button class="btn-gold" onclick="verificarCartela()">Verificar marcações</button>
+      </div>
+
+      <div class="resultado-verificacao" id="resultadoVerificacao"></div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-blue" onclick="voltar()">Encerrar</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
